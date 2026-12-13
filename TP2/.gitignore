@@ -1,0 +1,8 @@
+# Fichiers système et R
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+
+# Page HTML intermédiaire, recréée à chaque génération du rapport
+resultats/rapport.html
