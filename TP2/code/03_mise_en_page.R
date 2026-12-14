@@ -2,14 +2,16 @@
 # Ce fichier est appelé par 05_rapport.R.
 source(if (file.exists("00_chemins.R")) "00_chemins.R" else "code/00_chemins.R")
 r <- readRDS(file.path(dir_res, "results.rds"))
-O <- lapply(setNames(names(r), names(r)), function(k) readRDS(file.path(dir_res, paste0("obj_", k, ".rds"))))
-# séries saisonnières : on applique D = 1 et d = 1 (comme les SARIMA retenus) pour la statistique KPSS citée
-for (k in names(O)) if (frequency(O[[k]]$y) > 1 && O[[k]]$nd_plot == 0) {
-  O[[k]]$ydiff <- diff(O[[k]]$ydiff); O[[k]]$kpss_stat <- urca::ur.kpss(O[[k]]$ydiff)@teststat }
+O <- lapply(setNames(names(r), names(r)), function(k) diagnostic_series(readRDS(file.path(dir_res, paste0("obj_", k, ".rds")))))
 
 fmt  <- function(x, d = 2) ifelse(is.na(x), "", formatC(x, format = "f", digits = d, decimal.mark = ",", big.mark = " "))
 fmtp <- function(p) ifelse(is.na(p), "", ifelse(p < 0.001, "< 0,001", formatC(p, format = "f", digits = 3, decimal.mark = ",")))
 pct  <- function(x) paste0(formatC(100 * x, format = "f", digits = 0), " %")
+p_expr <- function(p) if (p < 0.001) "p < 0,001" else paste0("p = ", fmtp(p))
+shapiro_p <- function(nm) shapiro.test(as.numeric(na.omit(residuals(O[[nm]]$final_fc))))$p.value
+param <- function(nm, key, d = 2) fmt(O[[nm]]$final_fc$model$par[[key]], d)
+test_me <- function(nm, mod) mean(O[[nm]]$test - O[[nm]]$fcs[[mod]]$mean)
+fc_range <- function(nm, i, d = 2) paste(fmt(range(r[[nm]]$final_table$Prevision[i]), d), collapse = " et ")
 esc  <- function(x) { x <- gsub("&", "&amp;", x, fixed = TRUE); x <- gsub("<", "&lt;", x, fixed = TRUE); gsub(">", "&gt;", x, fixed = TRUE) }
 
 H <- character(); fig_no <- 0; tab_no <- 0
@@ -23,7 +25,7 @@ OL   <- function(...) add("<ol>", paste0("<li>", esc(c(...)), "</li>", collapse 
 RET  <- function(...) add("<p class='ret'>", esc(paste0(...)), "</p>")
 FIG  <- function(f, cap, w = 100) {
   fig_no <<- fig_no + 1
-  add("<figure><img src='", file.path(dir_fig, f), "' style='width:", w, "%'><figcaption><span>Figure ", fig_no, ".</span> ", esc(cap), "</figcaption></figure>")
+  add("<figure><img src='../figures/", f, "' style='width:", w, "%'><figcaption><span>Figure ", fig_no, ".</span> ", esc(cap), "</figcaption></figure>")
   invisible(fig_no)
 }
 TAB <- function(df, cap, hl = NULL, align = NULL, widths = NULL, small = FALSE) {
@@ -36,7 +38,7 @@ TAB <- function(df, cap, hl = NULL, align = NULL, widths = NULL, small = FALSE) 
   add("<div class='tab", if (small) " small" else "", "'><div class='cap'><span>Tableau ", tab_no, ".</span> ", esc(cap), "</div><table>", head, paste(rows, collapse = ""), "</table></div>")
   invisible(tab_no)
 }
-A <- function(nm) r[[nm]]$acc
+A <- function(nm) { a <- r[[nm]]$acc; a$Affichage <- model_labels(a$Affichage); a }
 row_of <- function(nm, mod) { a <- A(nm); a[a$Modele == mod, ] }
 acc_df <- function(nm, d) {
   a <- A(nm)
@@ -46,7 +48,7 @@ acc_df <- function(nm, d) {
 }
 per_label <- function(nm, t) {
   m <- r[[nm]]$m
-  if (nm == "goog200") return(paste("Jour", round(t)))
+  if (nm == "goog200") return(paste("Séance", round(t)))
   if (m == 1) return(as.character(round(t)))
   yr <- floor(t + 1e-6); k <- round((t - yr) * m) + 1
   if (m == 4) paste0(yr, " T", k) else paste0(c("janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc.")[k], " ", yr)
@@ -62,14 +64,14 @@ css <- "
 @page { size: A4; margin: 22mm 20mm 20mm 20mm;
   @bottom-center { content: counter(page); font-family: 'Charter', Georgia, serif; font-size: 9pt; color: #8A7F78; } }
 @page :first { @bottom-center { content: none; } }
-body { font-family: 'Charter', 'Iowan Old Style', Georgia, serif; font-size: 10.6pt; line-height: 1.55; color: #24211F; }
+body { font-family: 'Charter', 'Iowan Old Style', Georgia, serif; font-size: 10.6pt; line-height: 1.45; color: #24211F; }
 h1 { font-size: 17pt; font-weight: bold; color: #7B2D26; margin: 0 0 14px; padding-bottom: 6px; border-bottom: 2.2px solid #C9A27E; break-after: avoid; }
-h2 { font-size: 12.5pt; font-weight: bold; color: #9A5B2E; margin: 22px 0 8px; break-after: avoid; }
+h2 { font-size: 12.5pt; font-weight: bold; color: #9A5B2E; margin: 18px 0 7px; break-after: avoid; }
 ul, ol { margin: 2px 0 10px; padding-left: 22px; }
-li { margin: 0 0 4px; text-align: justify; }
+li { margin: 0 0 3px; text-align: justify; break-inside: avoid; }
 p.ret { font-weight: bold; color: #5A2420; background: #F7F1EA; border: 0.8px solid #D8C3AE; padding: 6px 10px; margin: 10px 0 12px; text-align: left; }
-p { text-align: justify; margin: 0 0 9px; orphans: 3; widows: 3; hyphens: auto; }
-figure { margin: 12px 0 16px; text-align: center; break-inside: avoid; }
+p { text-align: justify; margin: 0 0 8px; orphans: 3; widows: 3; hyphens: auto; }
+figure { margin: 10px 0 12px; text-align: center; break-inside: avoid; }
 figure img { max-width: 100%; }
 figcaption, .cap { font-size: 9.2pt; color: #4A4340; text-align: center; margin-top: 5px; font-style: italic; }
 figcaption span, .cap span { font-style: normal; font-weight: bold; color: #7B2D26; text-decoration: underline; text-underline-offset: 2px; }
@@ -80,7 +82,9 @@ th { background: #F1EEEA; font-weight: bold; padding: 4px 7px; border: 0.8px sol
 td { padding: 3px 7px; border: 0.8px solid #8C8580; vertical-align: middle; }
 tr.hl td { font-weight: bold; background: #F7F3EE; }
 .small table { font-size: 8.6pt; }
-.pb { break-after: page; }
+.pb { break-before: page; }
+.references { break-inside: avoid; }
+.forecast-section { break-inside: avoid; }
 .cover { height: 245mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
 .cover .t1 { font-size: 27pt; color: #7B2D26; font-weight: bold; }
 .cover .t2 { font-size: 13.5pt; color: #5E5550; margin-top: 16px; }
@@ -91,8 +95,11 @@ write_pdf <- function(out_pdf) {
   ser <- "(?<![/\\w])(wmurders|austa|qcement|elecequip|debitcards|goog200)(?![\\w_])"
   H <- gsub(ser, "<b><i>\\1</i></b>", H, perl = TRUE)
   H <- gsub("y^λ", "y<sup>λ</sup>", H, fixed = TRUE)
+  for (v in c("y_t", "y_T", "ε_t")) H <- gsub(v, paste0(substr(v, 1, 1), "<sub>", substr(v, 3, 3), "</sub>"), H, fixed = TRUE)
+  H <- gsub("φ^h", "φ<sup>h</sup>", H, fixed = TRUE)
   html <- c("<!DOCTYPE html><html lang='fr'><head><meta charset='utf-8'><title>Prévision de séries temporelles</title><style>", css, "</style></head><body>", H, "</body></html>")
   f <- file.path(dir_res, "rapport.html"); writeLines(html, f, useBytes = TRUE)
+  if (Sys.getenv("HTML_ONLY") == "1") { cat("HTML :", f, "\n"); return(invisible(f)) }
   # navigateur utilisé pour l'impression en PDF (Chrome, Chromium ou Edge)
   cands <- c("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
              "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
@@ -102,8 +109,14 @@ write_pdf <- function(out_pdf) {
              Sys.which(c("google-chrome", "chromium", "chromium-browser")))
   chrome <- cands[nzchar(cands) & file.exists(cands)][1]
   if (is.na(chrome)) stop("Chrome, Chromium ou Edge est nécessaire pour produire le PDF.")
-  if (file.exists(out_pdf)) file.remove(out_pdf)
+  candidate <- tempfile("rapport-", tmpdir = dirname(out_pdf), fileext = ".pdf")
+  profile <- tempfile("tp2-chrome-")
+  on.exit(unlink(profile, recursive = TRUE), add = TRUE)
   system2(chrome, c("--headless", "--disable-gpu", "--no-pdf-header-footer", "--allow-file-access-from-files",
-                    paste0("--print-to-pdf=", shQuote(out_pdf)), shQuote(paste0("file://", f))), stdout = FALSE, stderr = FALSE)
-  cat("PDF :", out_pdf, file.exists(out_pdf), "\n")
+                    paste0("--user-data-dir=", shQuote(profile)),
+                    paste0("--print-to-pdf=", shQuote(candidate)), shQuote(paste0("file://", f))), stdout = FALSE, stderr = FALSE)
+  if (!file.exists(candidate) || file.info(candidate)$size == 0) stop("L'impression PDF a échoué ; le PDF précédent est conservé.")
+  if (!file.copy(candidate, out_pdf, overwrite = TRUE)) stop("Impossible de remplacer le PDF.")
+  unlink(candidate)
+  cat("PDF :", out_pdf, "\n")
 }

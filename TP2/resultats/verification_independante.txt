@@ -1,0 +1,71 @@
+Independent verification of saved TP2 results
+ACF LAG CONVENTION
+forecast::Acf lags: 0 1 2 3 4 5 
+stats::acf lags: 0 0.08333333 0.1666667 0.25 0.3333333 0.4166667 
+
+SERIES wmurders 
+Accuracy/ranks/final forecast intervals: PASS
+Rolling forecasts independently refitted: 34 origins; 160 errors checked
+Independent Ljung-Box Q/p-value: PASS
+
+SERIES austa 
+Accuracy/ranks/final forecast intervals: PASS
+Rolling forecasts independently refitted: 20 origins; 132 errors checked
+Independent Ljung-Box Q/p-value: PASS
+
+SERIES qcement 
+Accuracy/ranks/final forecast intervals: PASS
+Rolling forecasts independently refitted: 55 origins; 412 errors checked
+Independent Ljung-Box Q/p-value: PASS
+
+SERIES elecequip 
+Accuracy/ranks/final forecast intervals: PASS
+Rolling forecasts independently refitted: 71 origins; 1428 errors checked
+Independent Ljung-Box Q/p-value: PASS
+
+SERIES debitcards 
+Accuracy/ranks/final forecast intervals: PASS
+Rolling forecasts independently refitted: 71 origins; 1428 errors checked
+Independent Ljung-Box Q/p-value: PASS
+
+SERIES goog200 
+Accuracy/ranks/final forecast intervals: PASS
+Rolling forecasts independently refitted: 79 origins; 1390 errors checked
+Independent Ljung-Box Q/p-value: PASS
+
+TOTAL ROLLING ERRORS CHECKED 4950 
+MAXIMUM NUMERICAL DIFFERENCE 1.079457e-10 
+ALL INDEPENDENT NUMERICAL CHECKS PASSED
+R version 4.3.3 (2024-02-29)
+Platform: x86_64-pc-linux-gnu (64-bit)
+Running under: Ubuntu 24.04.5 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0 
+LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0
+
+locale:
+ [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+ [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+ [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+
+time zone: Etc/UTC
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] urca_1.3-3      forecast_8.21.1
+
+loaded via a namespace (and not attached):
+ [1] vctrs_0.6.5       nlme_3.1-164      cli_3.6.2         rlang_1.1.3      
+ [5] generics_0.1.3    glue_1.7.0        zoo_1.8-12        TTR_0.24.4       
+ [9] xts_0.13.2        colorspace_2.1-0  nnet_7.3-19       lmtest_0.9-40    
+[13] scales_1.3.0      fansi_1.0.5       fracdiff_1.5-3    quadprog_1.5-8   
+[17] grid_4.3.3        munsell_0.5.0     tibble_3.2.1      lifecycle_1.0.4  
+[21] compiler_4.3.3    Rcpp_1.0.12       timeDate_4032.109 pkgconfig_2.0.3  
+[25] lattice_0.22-5    R6_2.5.1          utf8_1.2.4        curl_5.2.0       
+[29] pillar_1.9.0      parallel_4.3.3    quantmod_0.4.26   magrittr_2.0.3   
+[33] gtable_0.3.4      tseries_0.10-55   ggplot2_3.4.4    

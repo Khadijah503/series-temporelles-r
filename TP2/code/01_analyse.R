@@ -8,19 +8,21 @@ source(if (file.exists("00_chemins.R")) "00_chemins.R" else "code/00_chemins.R")
 set.seed(1)
 res_dir <- dir_res
 
+# debitcards est en milliards d'ISK : échelle contrôlée sur Statistics Iceland (2005, p. 6).
 series <- list(
   wmurders   = list(y = wmurders,   h = 5,  ylab = "Meurtres de femmes / 100 000 hab."),
   austa      = list(y = austa,      h = 8,  ylab = "Arrivées de touristes (millions)"),
   qcement    = list(y = qcement,    h = 8,  ylab = "Production de ciment (Mt)"),
   elecequip  = list(y = elecequip,  h = 24, ylab = "Indice de commandes (2005 = 100)"),
-  debitcards = list(y = debitcards, h = 24, ylab = "Dépenses par carte de débit (millions ISK)"),
+  debitcards = list(y = debitcards, h = 24, ylab = "Dépenses par carte de débit (milliards ISK)"),
   goog200    = list(y = goog200,    h = 20, ylab = "Cours de clôture (USD)")
 )
 
 # ---- Modèles candidats --------------------------------------------------------
 # Chaque candidat est une fonction (y, h) qui renvoie un objet forecast.
-# Les ordres de l'ARIMA et la forme de l'ETS automatiques sont choisis sur l'apprentissage,
-# puis gardés fixes pendant la validation croisée.
+# Les ordres de l'ARIMA et la forme de l'ETS directs sont choisis sur l'apprentissage,
+# puis gardés fixes pendant la validation croisée. Les méthodes STL sélectionnent
+# à nouveau leur modèle non saisonnier à chaque appel de stlf().
 make_candidates <- function(train, h, lambda, seasonal) {
   m <- frequency(train)
   c_list <- list(
@@ -57,7 +59,7 @@ make_candidates <- function(train, h, lambda, seasonal) {
     c_list[["STL + ARIMA"]] <- function(y, h) stlf(y, h = h, method = "arima", lambda = lambda, biasadj = !is.null(lambda))
   }
 
-  # ARIMA automatique (recherche exhaustive, critère AICc), sur la série transformée si lambda
+  # ARIMA automatique (recherche non stepwise dans les bornes par défaut, AICc).
   a1 <- auto.arima(train, lambda = lambda, biasadj = !is.null(lambda), stepwise = FALSE, approximation = FALSE)
   ord <- arimaorder(a1); drift <- "drift" %in% names(coef(a1))
   cst <- "intercept" %in% names(coef(a1)) || "mean" %in% names(coef(a1))
@@ -109,20 +111,23 @@ for (nm in names(series)) {
   cands <- make_candidates(train, h, use_lambda, seasonal)
   fcs <- lapply(cands, safe_fc, y = train, h = h)
   fcs <- fcs[!sapply(fcs, is.null)]
-  # fusion des candidats qui donnent la même prévision (ex. ETS(M,A,M) = Holt-Winters multiplicatif)
+  # Regroupement des prévisions proches sur ce découpage (pas des lois prédictives).
+  # Le premier candidat représente le groupe en VC ; ce raccourci est signalé dans le rapport.
   tol <- 1e-3 * sd(train); keep <- character(0); alias <- list()
   for (k in names(fcs)) {
     dup <- Filter(function(j) max(abs(fcs[[j]]$mean - fcs[[k]]$mean)) < tol, keep)
     if (length(dup)) alias[[dup[1]]] <- c(alias[[dup[1]]], k) else keep <- c(keep, k)
   }
   fcs <- fcs[keep]
-  disp <- setNames(sapply(keep, function(k) paste(c(k, alias[[k]]), collapse = " = ")), keep)
+  disp <- setNames(sapply(keep, function(k) paste(c(k, alias[[k]]), collapse = " ≈ ")), keep)
   lbp <- sapply(fcs, function(f) tryCatch(checkresiduals(f, plot = FALSE)$p.value, error = function(e) NA))
   acc <- t(sapply(fcs, function(f) accuracy(f, test)["Test set", c("RMSE", "MAE", "MAPE", "MASE")]))
   # la MASE est calculée par accuracy() avec l'échelle de l'apprentissage
   acc_df <- data.frame(Modele = rownames(acc), acc, row.names = NULL, check.names = FALSE)
 
-  # --- validation croisée : origine qui avance d'une période à la fois ---
+  # --- VC exploratoire : origines successives sur y, tous les pas disponibles ---
+  # Les structures des candidats directs et lambda restent fixés à partir de train : ce n'est pas une
+  # évaluation indépendante de toute la procédure de sélection aux premières origines.
   init <- switch(nm, wmurders = 20, austa = 15, goog200 = 120, n - h - 48)
   cv_err <- lapply(setNames(names(fcs), names(fcs)), function(k)
     tryCatch(tsCV(y, function(x, h) cands[[k]](x, h), h = h, initial = init), error = function(e) NULL))

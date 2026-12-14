@@ -1,0 +1,81 @@
+CONTRÔLE DES DISCRÉPANCES — 14 décembre 2026
+
+Discrépance identifiée et corrigée : unité monétaire de debitcards.
+La documentation fpp2 porte la mention « million ISK ». La publication originale
+Statistics Iceland, Short term indicators in January 2005, page 6, donne pour
+les douze mois de 2003 les mêmes observations multipliées par 1 000, en millions
+d'ISK. Les nombres du jeu fpp2 sont donc en milliards d'ISK.
+
+Source primaire inspectée, tableau « Debit card usage in retail » :
+https://hagstofas3bucket.hagstofa.is/hagstofan/media/public/c4a9d8e5-cda8-4b84-b984-744cfd7ec82b/pub_doc_iK6LMw8.pdf
+L'étiquette contradictoire du package est visible ici :
+https://pkg.robjhyndman.com/fpp2/reference/debitcards.html
+
+Contrôle observation par observation
+Mois       fpp2 (milliards ISK)    Source (millions ISK)
+Jan 2003        9.315                    9315
+Feb 2003        9.366                    9366
+Mar 2003        9.910                    9910
+Apr 2003       10.302                   10302
+May 2003       11.371                   11371
+Jun 2003       11.857                   11857
+Jul 2003       12.387                   12387
+Aug 2003       12.421                   12421
+Sep 2003       12.073                   12073
+Oct 2003       11.963                   11963
+Nov 2003       10.666                   10666
+Dec 2003       15.613                   15613
+
+Les douze égalités source = 1 000 × fpp2 passent à une tolérance de 1e-8.
+La somme des valeurs mensuelles publiées est utilisée pour ce contrôle, sans
+substituer la ligne annuelle de la publication, légèrement différente de cette
+somme. Le contrôle repose sur les observations mensuelles correspondantes.
+
+Correction propagée
+- Unité de debitcards dans le tableau de présentation et la section 7.1.
+- Axes des figures 26, 27, 30 et 32 : milliards ISK.
+- Interprétation du biais de test : -0,75 milliard ISK, et non million ISK.
+- Métadonnées de 01_analyse.R et libellé de 02_figures.R.
+- Note explicative et source primaire ajoutées au rapport ; README corrigé.
+- Les traces de revues antérieures précisent désormais leur portée historique.
+
+Les valeurs numériques du jeu ne sont pas multipliées ni divisées : c'est
+l'étiquette d'unité qui était erronée. Les modèles, paramètres, classements,
+MAPE/MASE, prévisions et nombres des tableaux demeurent inchangés.
+Les unités de RMSE et MAE de debitcards sont également des milliards d'ISK.
+
+Vérification après correction
+Le vérificateur R renforcé passe sur les six séries. Les 13 tableaux de précision,
+synthèse et prévision sont identiques à leur version précédente. Les libellés de présentation
+ont été précisés pour les unités et définitions, sans changer les valeurs.
+Le PDF comporte toujours 42 pages, 37 figures et 14 tableaux, avec sept liens
+de référence dont celui de la source primaire. Les pages affectées sont inspectées
+visuellement. Les limites statistiques déjà explicitées restent applicables.
+
+
+Contrôle complémentaire des sources et définitions
+Le script de construction de fpp2 confirme debitcards = valeurs source / 1000 :
+https://github.com/robjhyndman/fpp2/blob/master/data-raw/updatefppdata.R
+Pour qcement, le classeur source 830101.xls, feuille Data1, série A2267040A,
+porte l'unité « Thousand Tonnes ». Les 218 observations de ce classeur, divisées
+par 1000, et les 15 observations ajoutées dans le script reproduisent les
+233 observations fournies en millions de tonnes. Pour austa, les onze valeurs
+2005-2015 correspondent aux nombres de visiteurs fournis, divisés par 1e6.
+Pour goog200, les 200 cours Close correspondent exactement aux 200 premières
+lignes du fichier GOOG.csv, du 25 février au 6 décembre 2013. Ces prix sont
+ajustés des fractionnements ; ce point est désormais explicite dans le rapport.
+Pour elecequip, les données sont un indice de commandes, base 2005=100,
+corrigé des jours ouvrés ; la moyenne des douze mois de 2005 vaut 100,000833.
+Pour wmurders, les 55 observations sont annuelles, de 1950 à 2004 ; le rapport
+reprend précisément le dénominateur « population standard ». Le script fpp2
+copie cette série depuis fpp : les données Gapminder originales n'ont pas été
+reconstruites indépendamment pour ce contrôle.
+
+Les résidus enregistrés de qcement et debitcards coïncident exactement avec
+(observation - valeur ajustée) / valeur ajustée : ce sont des résidus relatifs.
+Pour les quatre autres modèles retenus, ils coïncident avec l’erreur signée
+observation - valeur ajustée, dans l’unité d’origine. Cette distinction est précisée en section
+2.6. Les RMSE/MAE du test restent dans l'unité d'origine de chaque série.
+
+Ces clarifications ne changent aucun choix, paramètre ni résultat numérique.
+Aucun autre écart numérique ou de classement n'a été observé dans ce contrôle.

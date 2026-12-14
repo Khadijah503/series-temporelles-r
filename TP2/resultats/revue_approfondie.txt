@@ -1,0 +1,108 @@
+REVUE APPROFONDIE DU TP2 — 14 décembre 2026
+
+Ce compte rendu décrit la revue initiale. Un contrôle ultérieur sur la source
+originale a corrigé l'unité monétaire de debitcards (milliards d'ISK) et quatre
+étiquettes de figures, sans modifier les résultats numériques. Voir discrepancies.txt.
+
+Périmètre
+Le défi de la diapositive 74 du cours ARIMA/SARIMA (page 73 du PDF) porte
+sur wmurders (h=5), austa (8), qcement (8), elecequip (24), debitcards (24)
+et goog200 (20). Le TP usmelec en fin de cours est un autre exercice.
+Le rapport couvre les six séries : exploration, transformation/stationnarité,
+ACF/PACF, comparaison, validation, prévision et conclusion interprétée.
+La revue réutilise la vérification indépendante des 330 origines / 4 950
+erreurs des modèles retenus ; elle ne rejoue pas toute l'analyse 01_analyse.R.
+
+Contrôles supplémentaires effectués
+- Données, fréquences, positivité et découpages apprentissage/test des six séries.
+- Les 52 lignes de modèles comparés utilisent, pour une même série, exactement
+  les mêmes couples origine/horizon observés en VC. Aucune différence de
+  couverture due à des ajustements manquants n'a été trouvée.
+- Moyennes annuelles, moyennes saisonnières, mois/trimestres extrêmes,
+  composantes STL et sens des biais de test confrontés aux interprétations.
+- qcement : premier trimestre minimal dans 56 des 58 années complètes.
+- elecequip : août minimal dans 15 des 16 années complètes ; moyennes 2007
+  et 2009 de 112,889 et 81,781 ; sous-estimation moyenne du STL+ETS de 5,363.
+- debitcards : décembre maximal dans les 13 années complètes ; étendues
+  saisonnières 2000 et 2011 de 4,484 et 9,501 ; ME de test de -0,750669.
+- goog200 : saut entre les séances 165 et 166 de 60,91382 dollars.
+- STL+ETS d'elecequip ré-estimé aux 71 origines : ETS(M,Ad,N) à 37 origines,
+  ETS(A,Ad,N) à 34 origines. La tendance est amortie aux 71 origines.
+- Équations de prévision vérifiées indépendamment de forecast() : drift,
+  tendance amortie, profil saisonnier multiplicatif et réintégration de STL.
+  Écarts inférieurs à 1e-8 pour drift/Holt amorti/STL+ETS. Pour les ETS
+  multiplicatifs, la formule usuelle est exacte sur le premier cycle ; les
+  petites corrections des moyennes conditionnelles ultérieures ne changent
+  aucune valeur affichée à trois décimales (écart maximal 1,30e-5).
+- Vérification numérique habituelle relancée : six séries contrôlées sans erreur.
+
+Corrections et précisions apportées au texte
+1. Section 2.5 : les ARIMA/SARIMA et ETS directs gardent leur structure initiale
+   en VC ; les méthodes STL sélectionnent à nouveau leur modèle non saisonnier
+   à chaque origine. Le paramètre lambda reste fixé.
+2. Section 6.4 : les intervalles de stlf ignorent l'incertitude d'estimation du
+   profil saisonnier, en plus de la réserve liée aux résidus autocorrélés.
+3. Section 2.2 : biasadj=TRUE est une correction approximative visant la moyenne
+   après transformation inverse plutôt que la simple médiane retransformée.
+4. Sections 5.1 et 7.1 : les proportions saisonnières se rapportent aux années
+   complètes, pour éviter de compter 2014/2013 comme des années complètes.
+5. Section 7.5 : 27,5 en août 2015 est une valeur de fin d'horizon, distincte
+   du creux de février 2014 ; la formulation antérieure pouvait les confondre.
+6. Références : six liens directs vers les chapitres et documentations utilisés.
+   Un saut de page vide apparu pendant la régénération a été corrigé.
+
+Exemples officiels reproduits (leurs découpages sont distincts du TP2)
+FPP2, chapitre 3, Google : apprentissage sur les 200 observations de goog200,
+puis test sur les séances 201 à 240 de goog. RMSE obtenues :
+  moyenne : 114,2138 (publié : 114,21)
+  naïf :     28,43484 (publié : 28,43)
+  drift :    14,07729 (publié : 14,08)
+Ces scores ne sont pas ceux du TP2 : ici, son test contient les séances 181-200.
+
+FPP2, chapitre 8, h02 : Arima(h02, order=c(3,0,1), seasonal=c(0,1,2), lambda=0).
+  AICc = -485,4754 (publié : -485,5).
+  Ljung-Box à 36 retards : Q*=50,712, ddl=30, p=0,01044742.
+Cet exemple justifie la prudence sur les intervalles quand les résidus restent
+autocorrélés ; il ne valide pas à lui seul un modèle du TP2.
+
+FPP2, chapitre 8, elecequip : ajustement par stl(s.window='periodic'), seasadj(),
+puis Arima(order=c(3,1,1)) : AICc=995,695 (publié : 995,7).
+Cet exemple concerne la série désaisonnalisée et ne doit pas être confondu avec
+le SARIMA du TP2 appliqué à la série d'origine.
+
+Références consultées
+- Cours local : Exponential smoothing, ARIMA & SARIMA models, 11-12-2026.
+- Cours local : Intro Forecasting 2024.
+- https://otexts.com/fpp2/toolbox.html
+  Benchmarks, Box-Cox, correction de biais, MASE, VC et exemple Google.
+- https://otexts.com/fpp2/exponential-smoothing.html
+  ETS, amortissement, paramètres de lissage et erreurs multiplicatives.
+- https://otexts.com/fpp2/arima.html
+  Différenciation, ACF/PACF, constante, AICc, exemples elecequip et h02.
+- https://cran.r-project.org/web/packages/fpp2/fpp2.pdf
+  Définitions et périodes des données. Attention : l'étiquette « million ISK »
+  de debitcards a été corrigée ultérieurement après confrontation à la publication
+  originale de Statistics Iceland : l'échelle fournie est en milliards d'ISK.
+  Voir le rapport corrigé et le contrôle des douze observations mensuelles de 2003.
+- https://pkg.robjhyndman.com/forecast/reference/tsCV.html
+  Index d'origine et colonnes d'horizon ; fins de série vérifiées sur les masques R.
+- https://pkg.robjhyndman.com/forecast/reference/forecast.stl.html
+  Sélection non saisonnière et absence d'incertitude saisonnière dans les intervalles.
+- https://pkg.robjhyndman.com/forecast/reference/checkresiduals.html
+  Retards et degrés de liberté des tests de Ljung-Box.
+- https://rdrr.io/cran/urca/man/ur.kpss.html
+  Hypothèse nulle de stationnarité ; type mu pour les tests du rapport.
+
+Vérification de la version finale
+42 pages inspectées visuellement ; 37 figures présentes et inchangées ;
+14 tableaux, dont les 141 lignes numériques concordent avec l'HTML généré ;
+six liens de référence incorporés ; aucun saut de page vide ni texte hors page.
+Les objets R sauvegardés et les choix de modèles n'ont pas été modifiés.
+
+Limites maintenues dans le rendu
+La somme des rangs est un compromis exploratoire. La sélection utilise le test
+et des choix fixés à partir de l'apprentissage initial ; ses erreurs ne sont donc
+pas une évaluation indépendante de toute la procédure. Les intervalles de
+qcement, elecequip et debitcards restent à interpréter avec réserve en raison
+de l'autocorrélation résiduelle. Les résultats portent sur les données et horizons
+imposés ; ils ne démontrent pas une supériorité générale hors de ce cadre.

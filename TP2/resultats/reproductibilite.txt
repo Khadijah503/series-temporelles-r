@@ -1,0 +1,105 @@
+REPRODUCTIBILITÉ DU TP2 — 14 décembre 2026
+
+Ce contrôle précède la correction d'unité de debitcards. Les comparaisons
+numériques restent applicables aux objets .rds inchangés. L'identité HTML et
+l'empreinte PDF ci-dessous concernent la version antérieure à cette correction ;
+voir discrepancies.txt pour les libellés monétaires et le PDF corrigés.
+
+Une nouvelle exécution complète de code/01_analyse.R a été effectuée dans
+un dossier séparé et initialement dépourvu de résultats. Les données proviennent
+du package fpp2 ; aucun objet .rds du rendu n'a servi au calcul de cette nouvelle
+analyse. Les résultats livrés ont été montés en lecture seule pour comparaison.
+
+Les séries, horizons, modèles candidats, structures automatiques, métriques,
+classements, paramètres finaux, prévisions et intervalles ont été comparés.
+Les matrices complètes de VC ont été contrôlées, y compris les emplacements NA.
+Cela couvre 52 candidats et 45 184 erreurs, au-delà des 4 950 erreurs des seuls
+modèles retenus déjà vérifiées indépendamment au tour précédent.
+
+De petits écarts numériques apparaissent dans certaines ré-estimations ARIMA.
+Le maximum est 9,275356e-5 point d'indice, dans une erreur intermédiaire de VC
+SARIMA d'elecequip. Les erreurs intermédiaires sont comparées avec une tolérance
+de 1 % de la plus petite unité de RMSE affichée pour la série (1e-4 ou 1e-5).
+Les autres valeurs numériques utilisent une tolérance absolue de 1e-6.
+Écart maximal des tableaux de précision : 1,173121e-7.
+Écart maximal des valeurs/paramètres finaux comparés : 3,423253e-9.
+Les différences n'affectent aucun score affiché, classement ou choix de modèle.
+
+L'exécution de 01_analyse.R s'est terminée sans erreur ni avertissement dans
+sa sortie console. code/02_figures.R a régénéré les 37 fichiers de figures.
+code/05_rapport.R, avec HTML_ONLY=1, a reconstruit un fichier rapport.html
+strictement identique à celui du rendu (comparaison des octets). Ce contrôle
+couvre tout le texte, les nombres affichés, les tableaux et les références.
+Il ne prétend pas à l'identité des fichiers PNG entre environnements de rendu.
+Le PDF de la version contrôlée à cette étape avait pour somme SHA256 :
+dccecfee581a63ac2fc847f3d25c249cbd287b581ccc573fdbe52e5e58a2f4d9
+
+Correction du vérificateur
+Le script 04_verifications.R pouvait auparavant ignorer un fichier de série
+manquant avec next. Les six fichiers livrés étaient bien présents. Il impose
+maintenant les six séries et leurs horizons, exige leurs six fichiers, vérifie
+l'accord du modèle retenu entre objets et résultats, et refuse d'ignorer une
+ré-estimation finale non définie. Trois cas délibérément incomplets ou
+incorrects ont été testés : absence d'un fichier, absence d'une entrée de série,
+et horizon erroné. Ces trois cas s'arrêtent explicitement.
+
+Le vérificateur renforcé passe sur les six séries du rendu et sur les six séries
+nouvellement calculées. Les objets .rds du rendu n'ont pas été remplacés.
+
+SORTIE DE COMPARAISON
+Clean execution of 01_analyse.R versus submitted results
+wmurders : 7 models; selection, metrics, parameters, forecasts, intervals and full CV matrices checked
+austa : 6 models; selection, metrics, parameters, forecasts, intervals and full CV matrices checked
+qcement : 12 models; selection, metrics, parameters, forecasts, intervals and full CV matrices checked
+elecequip : 10 models; selection, metrics, parameters, forecasts, intervals and full CV matrices checked
+debitcards : 11 models; selection, metrics, parameters, forecasts, intervals and full CV matrices checked
+goog200 : 6 models; selection, metrics, parameters, forecasts, intervals and full CV matrices checked
+
+TOTAL MODELS: 52 
+TOTAL CANDIDATE CV ERRORS: 45184 
+MAXIMUM NUMERICAL DIFFERENCE: 9.275356e-05 
+ALL CLEAN-EXECUTION COMPARISONS PASSED
+R version 4.3.3 (2024-02-29)
+Platform: x86_64-pc-linux-gnu (64-bit)
+Running under: Ubuntu 24.04.5 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/blas/libblas.so.3.12.0 
+LAPACK: /usr/lib/x86_64-linux-gnu/lapack/liblapack.so.3.12.0
+
+locale:
+ [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+ [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+ [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+
+time zone: Etc/UTC
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] forecast_8.21.1
+
+loaded via a namespace (and not attached):
+ [1] vctrs_0.6.5       nlme_3.1-164      cli_3.6.2         rlang_1.1.3      
+ [5] generics_0.1.3    glue_1.7.0        zoo_1.8-12        TTR_0.24.4       
+ [9] xts_0.13.2        colorspace_2.1-0  nnet_7.3-19       lmtest_0.9-40    
+[13] scales_1.3.0      fansi_1.0.5       fracdiff_1.5-3    quadprog_1.5-8   
+[17] grid_4.3.3        munsell_0.5.0     tibble_3.2.1      lifecycle_1.0.4  
+[21] compiler_4.3.3    Rcpp_1.0.12       timeDate_4032.109 pkgconfig_2.0.3  
+[25] urca_1.3-3        lattice_0.22-5    R6_2.5.1          utf8_1.2.4       
+[29] curl_5.2.0        pillar_1.9.0      parallel_4.3.3    quantmod_0.4.26  
+[33] magrittr_2.0.3    gtable_0.3.4      tseries_0.10-55   ggplot2_3.4.4    
+
+CONTRÔLE DES ENTRÉES INCOMPLÈTES
+[1] TRUE
+[1] TRUE
+Missing series object: Objets de série manquants : obj_goog200.rds PASS
+Missing series entry: results.rds doit contenir exactement les six séries du TP2. PASS
+[1] TRUE
+Wrong required horizon: length(o$test) == x$h is not TRUE PASS
+All incomplete-input checks fail explicitly as intended.
+
+Reproduction réalisée dans R 4.3.3, forecast 8.21.1, fpp2 2.5.1.
