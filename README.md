@@ -21,3 +21,23 @@ Pour six séries du package `fpp2`, il fallait trouver le modèle qui donne la m
 Le détail (organisation du code, choix des modèles, vérifications) est dans [`TP2/README.md`](TP2/README.md), et le rapport dans [`TP2/rapport/`](TP2/rapport/).
 
 **Stack** : R, `forecast`, `fpp2`, `ggplot2`, rapport généré en R.
+
+## Aperçu
+
+![Prévision finale de la production d’équipements électriques, avec ses intervalles.](docs/captures/elecequip_07_prevision.jpg)
+*Prévision finale de la production d’équipements électriques, avec ses intervalles.*
+
+![Décomposition STL : tendance, saisonnalité et reste.](docs/captures/elecequip_03_stl.jpg)
+*Décomposition STL : tendance, saisonnalité et reste.*
+
+![Validation croisée temporelle : erreur des modèles selon la date d’origine.](docs/captures/elecequip_08_cv.jpg)
+*Validation croisée temporelle : erreur des modèles selon la date d’origine.*
+
+![Saisonnalité des paiements par carte, une courbe par année.](docs/captures/debitcards_02_saison.jpg)
+*Saisonnalité des paiements par carte, une courbe par année.*
+
+![Contrôle des résidus du modèle retenu : autocorrélation et distribution.](docs/captures/austa_06_residus.jpg)
+*Contrôle des résidus du modèle retenu : autocorrélation et distribution.*
+
+Plus de détails sur le [portfolio](https://khadijah503.github.io/#/projet/seriestemp).
+
